@@ -1,0 +1,18 @@
+targets =
+[
+	default =
+	[
+		links = 
+		[
+			x64_linux_gcc = 
+			[
+				"raylib"
+			]
+		],
+		libraries = 
+		[
+			"git https://github.com/soulfoam/std {2b7389bd4c8ae65b744200f91239e664e3d62ab6}",
+			"git https://github.com/soulfoam/rally-clib {eede335a5889dab3acc1cb97003cd21c23c50572}"
+		]
+	]
+]

@@ -1,0 +1,185 @@
+export_library
+{
+	raylib_vector2 :: struct
+	{
+		x: c_float;
+		y: c_float;
+	}
+
+	raylib_color :: struct
+	{
+		r: c_uchar;
+		g: c_uchar;
+		b: c_uchar;
+		a: c_uchar;
+	}
+
+	RAYLIB_COLOR_WHITE :: define raylib_color = { 255, 255, 255, 255 };
+	RAYLIB_COLOR_BLACK :: define raylib_color = { 0, 0, 0, 255 };
+
+	raylib_rectangle :: struct
+	{
+		x: c_float;
+		y: c_float;
+		width: c_float;
+		height: c_float;
+	}
+
+	// compiler bug
+	// raylib_texture :: struct
+	
+	raylib_texture_2d :: struct
+	{
+		id: c_uint;
+		width: c_int;
+		height: c_int;
+		mipmaps: c_int;
+		format: c_int;
+	}
+
+	// compiler bug
+	// raylib_texture_2d :: type_alias = raylib_texture;
+
+	raylib_init_window :: fn (width: s32, height: s32, title: string);
+	raylib_close_window :: fn ();
+	raylib_window_should_close :: fn () -> bool;
+	raylib_toggle_fullscreen :: fn ();
+	raylib_toggle_borderless_windowed :: fn ();
+	raylib_set_window_monitor :: fn (monitor: s32);
+	raylib_get_render_width :: fn () -> s32;
+	raylib_get_render_height :: fn () -> s32;
+
+	raylib_clear_background :: fn (color: raylib_color);
+	raylib_begin_drawing :: fn ();
+	raylib_end_drawing :: fn ();
+
+	raylib_set_target_fps :: fn (fps: s32);
+
+	raylib_load_texture :: fn (file_name: string) -> raylib_texture_2d;
+	raylib_unload_texture :: fn (texture: raylib_texture_2d);
+
+	raylib_draw_texture :: fn (texture: raylib_texture_2d, pos_x: s32, pos_y: s32, tint: raylib_color);
+	raylib_draw_texture_ex :: fn (texture: raylib_texture_2d, position: raylib_vector2, rotation: f32, scale: f32, tint: raylib_color);
+	raylib_draw_texture_pro :: fn (texture: raylib_texture_2d, source: raylib_rectangle, dest: raylib_rectangle, origin: raylib_vector2, rotation: f32, tint: raylib_color);
+}
+
+import
+{
+	"std";
+}
+
+raylib_init_window :: fn (width: s32, height: s32, title: string)
+{
+	title_buf: c_char[4096] = {};
+	std_mem_copy(title_buf, title.data, std_math_min_usize(title.size, size_of(title_buf)));
+
+	InitWindow(width, height, title_buf);
+}
+
+raylib_close_window :: fn ()
+{
+	CloseWindow();
+}
+
+raylib_window_should_close :: fn () -> bool
+{
+	return WindowShouldClose();
+}
+
+raylib_toggle_fullscreen :: fn ()
+{
+	ToggleFullscreen();
+}
+
+raylib_toggle_borderless_windowed :: fn ()
+{
+	ToggleBorderlessWindowed();
+}
+
+raylib_set_window_monitor :: fn (monitor: s32)
+{
+	SetWindowMonitor(monitor);
+}
+
+raylib_get_render_width :: fn () -> s32
+{
+	return GetRenderWidth();
+}
+
+raylib_get_render_height :: fn () -> s32
+{
+	return GetRenderHeight();
+}
+
+raylib_clear_background :: fn (color: raylib_color)
+{
+	ClearBackground(color);
+}
+
+raylib_begin_drawing :: fn ()
+{
+	BeginDrawing();
+}
+
+raylib_end_drawing :: fn ()
+{
+	EndDrawing();
+}
+
+raylib_set_target_fps :: fn (fps: s32)
+{
+	SetTargetFPS(fps);
+}
+
+raylib_load_texture :: fn (file_name: string) -> raylib_texture_2d
+{
+	file_name_buf: c_char[4096] = {};
+	std_mem_copy(file_name_buf, file_name.data, std_math_min_usize(file_name.size, size_of(file_name_buf)));
+	
+	return LoadTexture(file_name_buf);
+}
+
+raylib_unload_texture :: fn (texture: raylib_texture_2d)
+{
+	UnloadTexture(texture);
+}
+
+raylib_draw_texture :: fn (texture: raylib_texture_2d, pos_x: s32, pos_y: s32, tint: raylib_color)
+{
+	DrawTexture(texture, pos_x, pos_y, tint);
+}
+
+raylib_draw_texture_ex :: fn (texture: raylib_texture_2d, position: raylib_vector2, rotation: f32, scale: f32, tint: raylib_color)
+{
+	DrawTextureEx(texture, position, rotation, scale, tint);
+}
+
+raylib_draw_texture_pro :: fn (texture: raylib_texture_2d, source: raylib_rectangle, dest: raylib_rectangle, origin: raylib_vector2, rotation: f32, tint: raylib_color)
+{
+	DrawTexturePro(texture, source, dest, origin, rotation, tint);
+}
+
+// raylib 5.5
+// https://github.com/raysan5/raylib/blob/c1ab645ca298a2801097931d1079b10ff7eb9df8/src/raylib.h
+
+InitWindow :: fn (width: c_int, height: c_int, title: c_char&) = extern "InitWindow";
+CloseWindow :: fn () = extern "CloseWindow";
+WindowShouldClose :: fn () -> bool = extern "WindowShouldClose";
+ToggleFullscreen :: fn () = extern "ToggleFullscreen";
+ToggleBorderlessWindowed :: fn () = extern "ToggleBorderlessWindowed";
+SetWindowMonitor :: fn (monitor: c_int) = extern "SetWindowMonitor";
+GetRenderWidth :: fn () -> c_int = extern "GetRenderWidth";
+GetRenderHeight :: fn () -> c_int = extern "GetRenderHeight";
+
+ClearBackground :: fn (color: raylib_color) = extern "ClearBackground";
+BeginDrawing :: fn () = extern "BeginDrawing";
+EndDrawing :: fn () = extern "EndDrawing";
+
+SetTargetFPS :: fn (fps: c_int) = extern "SetTargetFPS";
+
+LoadTexture :: fn (fileName: c_char&) -> raylib_texture_2d = extern "LoadTexture";
+UnloadTexture :: fn (texture: raylib_texture_2d) = extern "UnloadTexture";
+
+DrawTexture :: fn (texture: raylib_texture_2d, posX: c_int, posY: c_int, tint: raylib_color) = extern "DrawTexture";
+DrawTextureEx :: fn (texture: raylib_texture_2d, position: raylib_vector2, rotation: c_float, scale: c_float, tint: raylib_color) = extern "DrawTextureEx";
+DrawTexturePro :: fn (texture: raylib_texture_2d, source: raylib_rectangle, dest: raylib_rectangle, origin: raylib_vector2, rotation: c_float, tint: raylib_color) = extern "DrawTexturePro";
